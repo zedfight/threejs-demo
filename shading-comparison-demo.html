@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Three.js Shading Comparison Demo</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.js",
+        "controls": "https://cdn.jsdelivr.net/npm/three@0.152.2/examples/jsm/controls/OrbitControls.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "controls";
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(2, 2, 3);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+
+    // 光源
+    const light = new THREE.DirectionalLight(0xffffff, 1);
+    light.position.set(5, 5, 5);
+    scene.add(light, new THREE.AmbientLight(0x404040));
+
+    // Cube1: Flat Shading (面法线)
+    const matFlat = new THREE.MeshStandardMaterial({ color: 0x00aaff, flatShading: true });
+    const cubeFlat = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1, 1, 1, 1), matFlat);
+    cubeFlat.position.x = -1.5;
+    scene.add(cubeFlat);
+
+    // Cube2: Smooth Shading (顶点法线)
+    const matSmooth = new THREE.MeshStandardMaterial({ color: 0x00aaff, flatShading: false });
+    const cubeSmooth = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1, 20, 20, 20), matSmooth);
+    cubeSmooth.position.x = 1.5;
+    scene.add(cubeSmooth);
+
+    // 渲染循环
+    function animate() {
+      requestAnimationFrame(animate);
+      cubeFlat.rotation.y += 0.01;
+      cubeSmooth.rotation.y += 0.01;
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+
+</html>

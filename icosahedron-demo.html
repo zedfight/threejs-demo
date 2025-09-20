@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Three.js Icosahedron Demo</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.js",
+        "controls": "https://cdn.jsdelivr.net/npm/three@0.152.2/examples/jsm/controls/OrbitControls.js"
+      }
+    }
+  </script>
+
+    <script type="module">
+        import * as THREE from "three";
+        import { OrbitControls } from "controls";
+
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(width, height);
+        document.body.appendChild(renderer.domElement);
+
+        /**
+         * fov：视野角度（Field of View），单位是度。比如 75 表示垂直方向 75° 的视野。
+         * aspect：宽高比（通常是 window.innerWidth / window.innerHeight），保证画面不变形。
+         * near：近裁剪面（小于这个距离的物体不会被渲染）。
+         * far：远裁剪面（大于这个距离的物体不会被渲染）。
+         */
+        const fov = 70
+        const aspect = width / height
+        const near = 0.1
+        const far = 10;
+        const camera = new THREE.PerspectiveCamera(fov, aspect, near, far);
+        camera.position.z = 2;
+        const scene = new THREE.Scene();
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.03;
+
+        // 红色 X 轴、绿色 Y 轴、蓝色 Z 轴
+        const axesHelper = new THREE.AxesHelper(10);
+        scene.add(axesHelper);
+
+        const geometry = new THREE.IcosahedronGeometry(1.0, 2)
+        const material = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            flatShading: true,
+        });
+        const mesh = new THREE.Mesh(geometry, material);
+        scene.add(mesh);
+
+        const wireMaterial = new THREE.MeshBasicMaterial({
+            color: 0xffffff,
+            wireframe: true
+        });
+
+        const wireMesh = new THREE.Mesh(geometry, wireMaterial);
+
+        // 放大一点，避免 z-fighting
+        wireMesh.scale.setScalar(1.001);
+
+        mesh.add(wireMesh);
+
+        // 环境光，无处不在的光，任何物体都会被均匀照亮，不会产生阴影
+        const light = new THREE.HemisphereLight(0x0099ff, 0xaa5500);
+
+        scene.add(light);
+
+        function animate(time) {
+            mesh.rotation.y = time * 0.0001;
+            renderer.render(scene, camera);
+            controls.update();
+        }
+
+        renderer.setAnimationLoop(animate);
+    </script>
+</body>
+
+</html>
